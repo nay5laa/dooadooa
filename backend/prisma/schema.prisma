@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Seller {
+  id        Int       @id @default(autoincrement())
+  name      String
+  username  String    @unique
+  password  String
+  email     String    @unique
+  address   String
+  contact   String    @unique
+  picture   String?
+  product   Product[]
+  buy       Buy[]
+  wallet    Wallet?   @relation("SellerWallet")
+}
+
+model Buyer {
+  id        Int       @id @default(autoincrement())
+  name      String
+  username  String    @unique
+  password  String
+  email     String    @unique
+  address   String
+  contact   String    @unique
+  picture   String?
+  buy       Buy[]
+  wallet    Wallet?   @relation("BuyerWallet")
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  stock       Int
+  category    String
+  picture     String?
+  sellerID    Int
+  seller      Seller      @relation(fields: [sellerID], references: [id])
+  buyDetail   BuyDetail[]
+}
+
+model Buy {
+  id        Int         @id @default(autoincrement())
+  buyerID   Int
+  buyer     Buyer       @relation(fields: [buyerID], references: [id])
+  sellerID  Int
+  seller    Seller      @relation(fields: [sellerID], references: [id])
+  date      DateTime
+  status    Boolean
+  buyDetail BuyDetail[]
+}
+
+model BuyDetail {
+  id        Int      @id @default(autoincrement())
+  buyID     Int
+  buy       Buy      @relation(fields: [buyID], references: [id], onDelete: Cascade)
+  productID Int
+  product   Product  @relation(fields: [productID], references: [id], onDelete: Cascade)
+  quantity  Int
+}
+
+
+model Wallet {
+  id      Int      @id @default(autoincrement())
+  balance Int      @default(0)
+  seller  Seller?  @relation("SellerWallet", fields: [sellerId], references: [id])
+  sellerId Int?    @unique
+  buyer   Buyer?   @relation("BuyerWallet", fields: [buyerId], references: [id])
+  buyerId Int?     @unique
+}
